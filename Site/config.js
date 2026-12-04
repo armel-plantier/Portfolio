@@ -445,10 +445,10 @@ experiences: [
     personalProjects: [
         {
             title: "CapitalBoard",
-            description: "Application open source pour piloter et analyser son portefeuille d'investissement. Le projet évolue en continu.",
+            description: "Application web pour piloter et analyser son portefeuille d'investissement. Le projet évolue en continu.",
             tags: ["En développement"],
             icon: "assets/capitalboard.png",
-            github: "https://github.com/arrmel-capitalboard/Capital-Board",
+            github: "",
             demo: "https://capitalboard.fr"
         }
         // À décommenter (avec la virgule après le bloc CapitalBoard) une fois le lab réalisé
