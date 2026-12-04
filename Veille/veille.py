@@ -11,16 +11,48 @@ os.chdir(REPO_ROOT)
 # Correction du sys.path : on retire le dossier Veille/ pour éviter les conflits
 sys.path = [p for p in sys.path if os.path.abspath(p) != SCRIPT_DIR]
 
-from mistralai import Mistral
 from datetime import datetime, timedelta
+import json
 import markdown
 import time
+import urllib.error
+import urllib.request
 
 # ==============================================================================
 # 1. CONFIGURATION GÉNÉRALE
 # ==============================================================================
 
-client = Mistral(api_key=os.environ.get("MISTRAL_API_KEY"))
+# Fournisseur d'IA : n'importe quelle API compatible OpenAI (chat/completions).
+# Par défaut Gemini (offre gratuite de Google AI Studio) ; pour en changer,
+# il suffit de régler LLM_BASE_URL / LLM_MODEL et la clé dans le workflow.
+LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai")
+LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-flash-latest")
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
+
+
+class ErreurAPI(Exception):
+    def __init__(self, status_code, message):
+        super().__init__(f"HTTP {status_code} : {message}")
+        self.status_code = status_code
+
+
+def appeler_llm(prompt):
+    """Envoie le prompt à l'API et renvoie le texte de la réponse."""
+    requete = urllib.request.Request(
+        LLM_BASE_URL.rstrip("/") + "/chat/completions",
+        data=json.dumps({
+            "model": LLM_MODEL,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.3,
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {LLM_API_KEY}"},
+    )
+    try:
+        with urllib.request.urlopen(requete, timeout=180) as rep:
+            data = json.load(rep)
+    except urllib.error.HTTPError as e:
+        raise ErreurAPI(e.code, e.read().decode("utf-8", "replace")[:500]) from None
+    return data["choices"][0]["message"]["content"]
 
 # Heure française (évite le décalage UTC sur le runner GitHub)
 maintenant = datetime.now(ZoneInfo("Europe/Paris")).replace(tzinfo=None)
@@ -38,7 +70,7 @@ str_lundi = date_lundi.strftime("%d/%m/%Y")
 
 MAX_ARTICLES = 60
 
-# Anti rate-limit : l'API Mistral renvoie des 429 sur des appels trop rapprochés
+# Anti rate-limit : les offres gratuites renvoient des 429 sur des appels trop rapprochés
 MAX_TENTATIVES = 5           # essais maximum par catégorie
 DELAI_RETRY = 20             # secondes avant le 1er re-essai (doublé à chaque échec)
 DELAI_ENTRE_CATEGORIES = 15  # pause entre deux catégories
@@ -245,7 +277,7 @@ def est_rate_limit(e):
 
 
 def generer_contenu_ia(articles, cat):
-    """Appelle Mistral pour générer le contenu HTML de la veille.
+    """Appelle l'IA pour générer le contenu HTML de la veille.
 
     Renvoie None si la génération a définitivement échoué : l'appelant
     conserve alors la page précédente au lieu de l'écraser.
@@ -280,15 +312,10 @@ Articles disponibles cette semaine :
 
     for tentative in range(1, MAX_TENTATIVES + 1):
         try:
-            response = client.chat.complete(
-                model="mistral-small-latest",
-                messages=[{"role": "user", "content": prompt}],
-                temperature=0.3,
-            )
-            return markdown.markdown(response.choices[0].message.content)
+            return markdown.markdown(appeler_llm(prompt))
         except Exception as e:
             if tentative == MAX_TENTATIVES or not est_rate_limit(e):
-                print(f"  ❌ Erreur API Mistral : {e}")
+                print(f"  ❌ Erreur API ({LLM_MODEL}) : {e}")
                 return None
             attente = DELAI_RETRY * (2 ** (tentative - 1))
             print(f"  ⏳ Rate limit (tentative {tentative}/{MAX_TENTATIVES}) — "

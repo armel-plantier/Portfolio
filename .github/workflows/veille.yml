@@ -20,10 +20,11 @@ jobs:
         python-version: '3.12'
     - name: 📦 Installation des dépendances
       run: |
-        pip install --no-cache-dir "mistralai==1.2.5" feedparser markdown
+        pip install --no-cache-dir feedparser markdown
     - name: 🧠 Exécution de l'IA (Script Python)
       env:
-        MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        # Clé gratuite Google AI Studio (https://aistudio.google.com/apikey)
+        LLM_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       run: python Veille/veille.py
     - name: 🚀 Commit de la nouvelle veille
       run: |
