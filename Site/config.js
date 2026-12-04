@@ -474,7 +474,7 @@ experiences: [
         { 
             name: "Root-Me", 
             issuer: "root-me.org", 
-            url: "https://www.root-me.org/", 
+            url: "https://www.root-me.org/Armel-Plantier", 
             pdf: "",
             rootmeStats: {"total":26,"themes":[{"name":"Réseau","count":18,"total":1},{"name":"Web-Client","count":8,"total":1}],"position":50413,"score":345,"rang":"curious","top_percent":null,"updated_at":"2026-12-04T14:29:29Z"},
             // Icône Terminal / Hacker
