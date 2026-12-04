@@ -22,12 +22,12 @@ import urllib.request
 # 1. CONFIGURATION GÉNÉRALE
 # ==============================================================================
 
-# Fournisseur d'IA : n'importe quelle API compatible OpenAI (chat/completions).
-# Par défaut Gemini (offre gratuite de Google AI Studio) ; pour en changer,
-# il suffit de régler LLM_BASE_URL / LLM_MODEL et la clé dans le workflow.
-LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai")
-LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-flash-latest")
-LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
+# Fournisseur d'IA : n'importe quelle API compatible OpenAI (chat/completions),
+# réglée par le workflow (Cloudflare Workers AI, offre gratuite). Pour changer
+# de fournisseur, modifier LLM_BASE_URL / LLM_MODEL / LLM_API_KEY dans veille.yml.
+LLM_BASE_URL = os.environ["LLM_BASE_URL"]
+LLM_MODEL = os.environ["LLM_MODEL"]
+LLM_API_KEY = os.environ["LLM_API_KEY"]
 
 
 class ErreurAPI(Exception):
@@ -44,6 +44,8 @@ def appeler_llm(prompt):
             "model": LLM_MODEL,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0.3,
+            # Sans ça, Workers AI coupe la réponse à 256 tokens
+            "max_tokens": 4096,
         }).encode("utf-8"),
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {LLM_API_KEY}"},
     )

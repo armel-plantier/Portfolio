@@ -23,8 +23,10 @@ jobs:
         pip install --no-cache-dir feedparser markdown
     - name: 🧠 Exécution de l'IA (Script Python)
       env:
-        # Clé gratuite Google AI Studio (https://aistudio.google.com/apikey)
-        LLM_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        # Cloudflare Workers AI (offre gratuite : 10 000 neurons/jour)
+        LLM_BASE_URL: https://api.cloudflare.com/client/v4/accounts/${{ secrets.CF_ACCOUNT_ID }}/ai/v1
+        LLM_MODEL: "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+        LLM_API_KEY: ${{ secrets.CF_AI_TOKEN }}
       run: python Veille/veille.py
     - name: 🚀 Commit de la nouvelle veille
       run: |
