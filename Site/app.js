@@ -1120,15 +1120,6 @@ function openProjectModal(proj, dateStr = "") {
     }
 }
 
-function copyToClipboard(text, btn) {
-    navigator.clipboard.writeText(text).then(() => {
-        const original = btn.innerHTML;
-        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-        btn.classList.add('copied');
-        setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 2000);
-    });
-}
-
 // === CARTES DOCUMENT (projets & procédures) ===
 // Preview A4 à gauche, barre d'actions Lire / Partager / Infos à droite.
 
@@ -1445,8 +1436,6 @@ function closePDFModal() {
     modal._token = (modal._token || 0) + 1;
     const pagesEl = modal.querySelector('.pdf-modal-pages');
     if (pagesEl) pagesEl.innerHTML = '';
-    // Réinitialiser les boutons de certifs (effet visuel actif)
-    document.querySelectorAll('.pdf-btn').forEach(b => { b.style.background = ''; b.style.color = ''; });
 }
 
 // Wrappers pour conserver la compatibilité avec les appels existants
@@ -1460,10 +1449,6 @@ function togglePDF(id, url) {
         if (h) title = h.textContent.trim();
     }
     openPDFModal(url, title);
-}
-
-function toggleCertPDF(id, url) {
-    openPDFModal(url, 'Certification');
 }
 
 function createToggleBtn(container, limit, txtMore) {
@@ -1482,10 +1467,6 @@ function createToggleBtn(container, limit, txtMore) {
     });
     div.appendChild(btn);
     container.parentNode.insertBefore(div, container.nextSibling);
-}
-
-function toggleGlobalPDF(url) {
-    openPDFModal(url, 'Certification');
 }
 
 /* ==========================================================

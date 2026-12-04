@@ -160,7 +160,6 @@ body.light-mode .social-btn:hover { color: var(--primary); background: rgba(99, 
 .social-btn.linkedin:hover, body.light-mode .social-btn.linkedin:hover { background: #004182; border-color: #004182; color: #fff; box-shadow: 0 8px 25px rgba(10, 102, 194, 0.4); }
 
 .skills-section { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
-.skill-tag { background: rgba(255,255,255,0.03); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; border: 1px solid var(--border); color: var(--muted); }
 
 /* BADGE COMPTEUR DE SECTION */
 .section-count-badge {
@@ -415,39 +414,6 @@ body.light-mode .card-header .icon { background: rgba(99, 102, 241, 0.05); }
 
 /* BADGE & INFO BOUTON */
 .badge-container-abs { position: absolute; top: 14px; right: 20px; z-index: 6; }
-.new-badge { 
-    display: inline-block; 
-    background: linear-gradient(135deg, var(--badge-bg), #059669); 
-    color: #fff; 
-    font-size: 0.7rem; 
-    font-weight: 700; 
-    padding: 4px 10px; 
-    border-radius: 20px; 
-    text-transform: uppercase; 
-    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
-}
-.info-btn {
-    position: absolute; 
-    bottom: 20px; 
-    right: 20px;  
-    width: 36px; height: 36px; 
-    border-radius: 50%; 
-    background: var(--card); 
-    border: 1px solid var(--border); 
-    color: var(--muted);
-    display: flex; 
-    align-items: center; 
-    justify-content: center;
-    cursor: pointer; 
-    transition: all 0.3s ease; 
-    z-index: 5;
-}
-.info-btn:hover { 
-    background: var(--primary); 
-    border-color: var(--primary); 
-    color: white; 
-    transform: rotate(90deg); 
-}
 
 /* RESPONSIVE PROJETS (Mobile) */
 @media (max-width: 900px) { 
@@ -752,8 +718,6 @@ body.light-mode .email-box { color: #333; border-color: #ccc; }
 .legal-text strong { color: var(--text); }
 
 body.light-mode .project-card, body.light-mode .cert-row { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); border-color: #e5e7eb; }
-body.light-mode .skill-tag { background: #ffffff; border-color: #e5e7eb; color: #4b5563; }
-body.light-mode .cert-icon-box { background: transparent; color: #4f46e5; }
 body.light-mode .hero-title { text-shadow: none; }
 
 .error-body { display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; padding: 0 20px; background: var(--bg); }
@@ -770,7 +734,7 @@ body.light-mode .hero-title { text-shadow: none; }
 }
 
 @media print {
-    .app-header, .social-links, .load-more-container, footer, .cursor, .new-badge, .modal-overlay { display: none !important; }
+    .app-header, .social-links, .load-more-container, footer, .cursor, .modal-overlay { display: none !important; }
     body { background: #fff !important; color: #000 !important; padding-top: 0 !important; }
     a[href]::after { content: " (" attr(href) ")"; font-size: 0.8rem; color: #666; }
     .container { max-width: 100%; padding: 0; margin: 0; }
@@ -781,10 +745,7 @@ body.light-mode .hero-title { text-shadow: none; }
 
 
 /* --- GESTION GLOBALE DE LA TAILLE DES ICONES --- */
-.icon svg, .icon img,
-.timeline-icon svg, .timeline-icon img,
-.skill-icon svg, .skill-icon img,
-.cert-icon-box svg, .cert-icon-box img {
+.icon svg, .icon img {
     display: block; 
     margin: 0 auto; 
     width: 100%; 
@@ -799,27 +760,12 @@ body.light-mode .hero-title { text-shadow: none; }
 }
 
 
-#exp-list p, .timeline-content p { white-space: pre-line; }
-
-.info-bubble-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 0; display: flex; align-items: center; transition: color 0.3s, transform 0.2s; opacity: 0.7; }
-.info-bubble-btn:hover { color: var(--primary); opacity: 1; transform: scale(1.1); }
-
-/* --- LECTEUR PDF GLOBAL --- */
-#global-cert-viewer {
-    width: 100%; display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative; animation: slideDown 0.3s ease-out;
-}
-#global-cert-viewer iframe { width: 100%; height: 600px; border: none; border-radius: 4px; background-color: white; }
-.global-close-btn {
-    position: absolute; top: 85px; right: 40px;
-    background: var(--primary); color: white; border: 2px solid rgba(255,255,255,0.2); width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; font-weight: bold; cursor: pointer; z-index: 1000; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-}
-.global-close-btn:hover { transform: scale(1.1); background: #ef4444; border-color: white; }
+#exp-list p { white-space: pre-line; }
 @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
 /* --- CORRECTION FINALE BADGE MENU --- */
 nav ul li a,
-.nav-capsule ul li a,
-.dropdown-content a {
+.nav-capsule ul li a {
     display: flex !important;       
     align-items: center !important; 
     justify-content: flex-start;    
@@ -829,10 +775,7 @@ nav ul li a,
 }
 
 nav ul li a span,
-nav ul li a .new-badge,
-nav ul li a .badge-container-abs,
-.dropdown-content a span,
-.dropdown-content a .new-badge {
+nav ul li a .badge-container-abs {
     position: static !important;    
     transform: none !important;     
     margin: 0 !important;           
@@ -840,8 +783,7 @@ nav ul li a .badge-container-abs,
     display: inline-block !important;
 }
 
-.nav-capsule ul li a,
-.dropdown-content a {
+.nav-capsule ul li a {
     white-space: nowrap;            
     text-overflow: ellipsis;        
 }
@@ -886,28 +828,6 @@ body.light-mode .veille-section {
 
 @media (max-width: 768px) {
     .veille-section { padding: 20px; }
-}
-
-/* --- TEXTE EXPLICATIF VEILLE (Colonne de droite) --- */
-.veille-info-text {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 10px 20px;
-    color: var(--muted);
-    font-size: 0.9rem;
-    line-height: 1.6;
-}
-
-.veille-info-text h4 {
-    color: var(--text);
-    margin-bottom: 8px;
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.05rem;
-}
-
-.veille-info-text strong {
-    color: var(--primary);
 }
 
 /* Sur mobile, on le centre et on réduit l'espacement pour que ça rende bien sous la carte */
@@ -1223,19 +1143,6 @@ body.light-mode .veille-how-item { background: rgba(0,0,0,0.02); }
     z-index: 2;
     opacity: 0;
 }
-/* Pour les cartes procédures — boutons en haut à droite côte à côte */
-.proc-copy-btn {
-    top: unset !important;
-    bottom: 16px !important;
-    right: 62px !important;
-}
-#procedure-grid .info-btn {
-    top: unset !important;
-    bottom: 16px !important;
-    right: 20px !important;
-    width: 36px !important;
-    height: 36px !important;
-}
 .copy-link-btn { opacity: 1 !important; }
 .copy-link-btn:hover {
     border-color: var(--primary);
@@ -1403,28 +1310,6 @@ body.light-mode .pdf-modal-body { background: #e5e7eb; }
     font-size: 0.95rem;
     font-weight: 500;
     display: none;
-    pointer-events: none;
-}
-.pdf-modal-loader.has-fallback {
-    pointer-events: auto;
-}
-.pdf-modal-loader.has-fallback::before {
-    display: none;
-}
-.pdf-hint {
-    display: none;
-    position: absolute;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(20,20,30,0.92);
-    color: var(--muted, #9ca3af);
-    font-size: 0.82rem;
-    padding: 8px 16px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    white-space: nowrap;
-    z-index: 10;
     pointer-events: none;
 }
 .pdf-modal-loader::before {
