@@ -1,12 +1,15 @@
 /**
  * Service Worker — Armel Plantier Portfolio
  * Stratégies :
- *   - Cache-first pour les assets statiques (CSS, JS, images, fonts)
- *   - Network-first pour HTML et config.js (toujours fraîchement récupéré)
- *   - Bypass complet pour les PDF et API GitHub (pas de cache)
+ *   - Network-first pour le HTML et les fichiers régénérés à chaque déploiement
+ *     (config.js, doc-dates.js)
+ *   - Cache-first pour les autres fichiers du site (CSS, JS, images)
+ *   - Stale-while-revalidate pour Google Fonts
+ *   - Rien pour les PDF ni les autres domaines : le navigateur s'en charge
+ * Incrémenter VERSION à chaque modification de style.css ou des scripts.
  */
 
-const VERSION = 'v1.18.0';
+const VERSION = 'v1.19.0';
 const STATIC_CACHE = `portfolio-static-${VERSION}`;
 const RUNTIME_CACHE = `portfolio-runtime-${VERSION}`;
 
@@ -16,14 +19,13 @@ const PRECACHE_URLS = [
     '/index.html',
     '/style.css',
     '/app.js',
-    '/doc-dates.js',
-    '/redirect.js',
     '/manifest.json',
     '/assets/avatar.png',
     '/404.html'
 ];
 
-// === INSTALL ===
+const NETWORK_FIRST_FILES = ['/config.js', '/doc-dates.js'];
+
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(STATIC_CACHE)
@@ -34,7 +36,6 @@ self.addEventListener('install', (event) => {
     );
 });
 
-// === ACTIVATE ===
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
@@ -47,52 +48,31 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// === FETCH ===
 self.addEventListener('fetch', (event) => {
     const { request } = event;
-
-    // Seulement GET
     if (request.method !== 'GET') return;
 
     const url = new URL(request.url);
 
-    // Bypass : requêtes externes qu'on ne veut pas cacher
-    if (
-        url.hostname === 'api.github.com' ||
-        url.hostname === 'raw.githubusercontent.com' ||
-        url.hostname === 'docs.google.com' ||
-        url.hostname === 'challenges.cloudflare.com' ||
-        url.hostname.includes('cloudflareinsights') ||
-        url.pathname.endsWith('.pdf')
-    ) {
-        return; // laisse le navigateur gérer
-    }
-
-    // Network-first pour HTML, config.js et la racine (contenu qui change)
-    if (
-        request.mode === 'navigate' ||
-        url.pathname === '/' ||
-        url.pathname.endsWith('.html') ||
-        url.pathname.endsWith('/config.js')
-    ) {
-        event.respondWith(networkFirst(request));
-        return;
-    }
-
-    // Cache-first pour le reste (assets statiques)
     if (url.origin === self.location.origin) {
-        event.respondWith(cacheFirst(request));
+        if (url.pathname.endsWith('.pdf')) return;
+        if (
+            request.mode === 'navigate' ||
+            url.pathname === '/' ||
+            url.pathname.endsWith('.html') ||
+            NETWORK_FIRST_FILES.some(f => url.pathname.endsWith(f))
+        ) {
+            event.respondWith(networkFirst(request));
+        } else {
+            event.respondWith(cacheFirst(request));
+        }
         return;
     }
 
-    // Fonts Google → stale-while-revalidate
     if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
         event.respondWith(staleWhileRevalidate(request));
-        return;
     }
 });
-
-// === STRATÉGIES ===
 
 async function cacheFirst(request) {
     const cached = await caches.match(request);
@@ -105,7 +85,6 @@ async function cacheFirst(request) {
         }
         return response;
     } catch (err) {
-        // Fallback si tout est HS
         return caches.match('/404.html');
     }
 }
@@ -122,7 +101,7 @@ async function networkFirst(request) {
         const cached = await caches.match(request);
         if (cached) return cached;
         // Dernier recours : page d'accueil en cache
-        return caches.match('/') || caches.match('/index.html');
+        return (await caches.match('/')) || caches.match('/index.html');
     }
 }
 
@@ -136,11 +115,3 @@ async function staleWhileRevalidate(request) {
     }).catch(() => cached);
     return cached || networkPromise;
 }
-
-// === MESSAGE : permettre au site de forcer l'update du SW ===
-self.addEventListener('message', (event) => {
-    if (event.data === 'SKIP_WAITING') self.skipWaiting();
-    if (event.data === 'CLEAR_CACHE') {
-        caches.keys().then(names => Promise.all(names.map(n => caches.delete(n))));
-    }
-});

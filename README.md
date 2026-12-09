@@ -17,23 +17,38 @@
 **🏠 Accueil**
 Présentation rapide, statut de recherche et liens vers les réseaux.
 
-**🌐 Projet TechNova**
-Projet principal : simulation d'une refonte complète d'architecture réseau PME, documentée sous forme de PDF évolutif.
+**👤 Mon profil & projet professionnel**
+Formation, alternance, disponibilité et objectif de poursuite d'études.
 
 **📅 Parcours**
-Timeline des expériences professionnelles (stages).
+Timeline des expériences professionnelles et des formations.
 
 **⚙️ Compétences**
 Compétences techniques en Administration Système, Réseau et Cybersécurité.
 
 **🎓 Certifications**
-Certifications obtenues ou en cours (RootMe, Cyber101, SecNumAcadémie).
+Root-Me (score synchronisé chaque jour), Cyberbit, Pix, Cyber101, SecNumAcadémie.
 
 **📋 Procédures**
-Fiches techniques personnelles au format PDF (configurations, mises en place de services…).
+Bibliothèque de fiches techniques PDF, avec recherche et filtres par thème.
+
+**💻 Projets perso**
+Projet TechNova (refonte complète de l'architecture réseau d'une PME, documentée en PDF) et projets personnels.
 
 **📡 Veille**
-Veille technologique, sécurité, juridique et hardware, alimentée automatiquement via un script.
+Veille sécurité, techno, légale et hardware, générée chaque jour par IA (Cloudflare Workers AI) à partir de flux RSS.
+
+---
+
+## 🗂️ Organisation du dépôt
+
+| Chemin | Rôle |
+|---|---|
+| `Site/` | Site statique : `index.html`, `style.css`, `app.js` (rendu), `config.js` (tout le contenu), service worker |
+| `Documents/` | PDF publiés (procédures, projets, attestations) |
+| `Veille/` | `veille.py` (génération) et pages produites par catégorie |
+| `assets/` | Images (avatar, logos) |
+| `.github/workflows/` | Déploiement GitHub Pages, veille quotidienne, score Root-Me quotidien |
 
 ---
 
@@ -45,7 +60,7 @@ Veille technologique, sécurité, juridique et hardware, alimentée automatiquem
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-181717?style=for-the-badge&logo=github&logoColor=white)
-![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)
+![pdf.js](https://img.shields.io/badge/pdf.js-FF6384?style=for-the-badge&logo=mozilla&logoColor=white)
 
 </div>
 

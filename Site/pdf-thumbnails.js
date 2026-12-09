@@ -4,15 +4,7 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js';
 
     const CACHE_PREFIX = 'pdfthumb:v3:';
-    const OLD_PREFIXES = ['pdfthumb:v1:', 'pdfthumb:v2:'];
     const THUMB_WIDTH = 640;
-
-    // Purge des anciens caches (format sans nombre de pages)
-    try {
-        Object.keys(localStorage)
-            .filter(k => OLD_PREFIXES.some(p => k.startsWith(p)))
-            .forEach(k => localStorage.removeItem(k));
-    } catch (e) { /* localStorage indisponible : rien à purger */ }
 
     function cacheGet(url) {
         try {

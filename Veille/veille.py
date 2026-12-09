@@ -1,22 +1,17 @@
-import feedparser
-import sys
-import os
-from zoneinfo import ZoneInfo
-
-# Correction du répertoire de travail : toujours exécuter depuis la racine du repo
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-REPO_ROOT = os.path.dirname(SCRIPT_DIR)
-os.chdir(REPO_ROOT)
-
-# Correction du sys.path : on retire le dossier Veille/ pour éviter les conflits
-sys.path = [p for p in sys.path if os.path.abspath(p) != SCRIPT_DIR]
-
-from datetime import datetime, timedelta
 import json
-import markdown
+import os
+import sys
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import feedparser
+import markdown
+
+# Les chemins (Veille/<catégorie>/index.html) sont relatifs à la racine du dépôt
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # ==============================================================================
 # 1. CONFIGURATION GÉNÉRALE
@@ -110,12 +105,6 @@ CATEGORIES = [
             "https://msrc.microsoft.com/blog/feed/",
             "https://www.infosecurity-magazine.com/rss/news/",
         ],
-        "mots_cles": [
-            "exploit", "0-day", "zero-day", "cve", "vulnerability", "vulnérabilité",
-            "fuite", "leak", "breach", "ransomware", "malware", "phishing",
-            "hacked", "piratage", "backdoor", "injection", "patch", "correctif",
-            "cyberattaque", "attack", "compromise", "données exposées", "alerte",
-        ],
         "prompt_role": "un analyste en Threat Intelligence spécialisé en cybersécurité offensive et défensive",
         "prompt_consigne": (
             "Recense UNIQUEMENT les exploits, CVE critiques, fuites de données, "
@@ -148,13 +137,6 @@ CATEGORIES = [
             "https://linuxfr.org/news.atom",
             "https://www.phoronix.com/rss.php",
         ],
-        "mots_cles": [
-            "release", "update", "mise à jour", "version", "sortie",
-            "outil", "tool", "framework", "library", "librairie",
-            "kubernetes", "docker", "linux", "windows", "debian", "ubuntu",
-            "devops", "infra", "cloud", "ansible", "terraform", "open source",
-            "github", "api", "sdk", "plugin", "extension", "déploiement",
-        ],
         "prompt_role": "un ingénieur DevOps et architecte systèmes passionné de veille technologique",
         "prompt_consigne": (
             "Recense les nouvelles versions logicielles importantes, les sorties d'outils, "
@@ -182,13 +164,6 @@ CATEGORIES = [
             "https://eur-lex.europa.eu/rss-feed.html",
             "https://www.cyberscoop.com/feed/",
             "https://www.securityweek.com/feed/",
-        ],
-        "mots_cles": [
-            "rgpd", "gdpr", "cnil", "sanction", "amende", "compliance",
-            "règlement", "directive", "loi", "décret", "arrêté",
-            "nis2", "dora", "ai act", "ia act", "cyber resilience",
-            "protection des données", "data protection", "autorité",
-            "mise en demeure", "délibération", "jurisprudence",
         ],
         "prompt_role": "un juriste spécialisé en droit du numérique et en conformité RGPD/NIS2",
         "prompt_consigne": (
@@ -219,14 +194,6 @@ CATEGORIES = [
             "https://www.techpowerup.com/rss/news",
             "https://www.datacenterdynamics.com/en/rss/",
             "https://www.silicon.fr/feed",
-        ],
-        "mots_cles": [
-            "cpu", "gpu", "processeur", "serveur", "server",
-            "amd", "intel", "nvidia", "arm", "risc-v",
-            "firmware", "bios", "uefi", "microcode",
-            "datacenter", "data center", "rack", "composant",
-            "mémoire", "memory", "ssd", "nvme", "stockage",
-            "architecture", "chipset", "socket", "tdp",
         ],
         "prompt_role": "un ingénieur infrastructure spécialisé en architectures serveur et matériel datacenter",
         "prompt_consigne": (
@@ -435,7 +402,7 @@ for index, cat in enumerate(CATEGORIES):
 
     print("  → Récupération des articles RSS...")
     articles = recuperer_articles(cat["flux"])
-    print(f"  → {len(articles)} articles filtrés.")
+    print(f"  → {len(articles)} articles de la semaine.")
 
     print("  → Génération IA en cours...")
     contenu_html = generer_contenu_ia(articles, cat)

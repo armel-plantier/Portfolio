@@ -65,14 +65,11 @@ jobs:
         print(f"{len(dates) - 1} dates de documents injectées")
         PY
 
-
-
     - name: 📁 Préparation de la structure du site
       run: |
         cp -r Documents Site/
         cp -r Veille Site/
         cp -r assets Site/
-        mkdir -p "Site/Documents/Procédures"
 
     - name: ⚙️ Configuration de GitHub Pages
       uses: actions/configure-pages@v5

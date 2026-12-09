@@ -112,29 +112,13 @@ jobs:
 
             total = sum(counts.values())
 
-            # Étape 4 : total disponible par rubrique
-            total_available = {}
-            for id_rub, cat_name in CATEGORIES.items():
-                try:
-                    r_cat = requests.get(
-                        f"https://api.www.root-me.org/challenges?id_rubrique={id_rub}",
-                        cookies=cookies, timeout=10
-                    )
-                    if r_cat.status_code == 200:
-                        data = r_cat.json()
-                        n = len(data) if isinstance(data, (list, dict)) else 0
-                        total_available[cat_name] = n
-                        print(f"  {cat_name}: {n} dispo")
-                except Exception as e:
-                    print(f"  {cat_name} indisponible : {e}")
-
             themes = [
-                {"name": cat, "count": n, "total": total_available.get(cat, 0)}
+                {"name": cat, "count": n}
                 for cat, n in sorted(counts.items(), key=lambda x: -x[1])
                 if n > 0
             ]
 
-            # Étape 5 : classement global
+            # Étape 4 : classement global
             top_percent = None
             try:
                 r3 = requests.get(
