@@ -74,18 +74,25 @@ jobs:
             print(f"API Hack The Box indisponible, stats inchangées : {e}")
             sys.exit(0)
 
-        # Progression par système d'exploitation (facultative).
-        os_progress = []
-        try:
-            data = get(f"/user/profile/progress/machines/os/{USER_ID}")
-            items = data.get("profile", {}).get("operating_systems", [])
-            for it in items:
-                owned = num(it.get("completed_machines"))
-                if owned > 0:
-                    os_progress.append({"name": it.get("name", "?"), "count": owned})
-            os_progress.sort(key=lambda x: -x["count"])
-        except Exception as e:
-            print(f"Progression par OS indisponible : {e}")
+        # Système d'XP (niveau, titre, série hebdomadaire) : API séparée,
+        # même hôte et même token, indexée par l'account_id du profil.
+        # Chemin relevé dans le code de app.hackthebox.com (non documenté).
+        xp = {}
+        account_id = profile.get("account_id")
+        if account_id:
+            try:
+                r = requests.get(
+                    f"https://labs.hackthebox.com/api/experience/v1/account/{account_id}",
+                    headers=HEADERS, timeout=15,
+                )
+                print(f"GET /api/experience/v1/account/… -> {r.status_code}")
+                r.raise_for_status()
+                xp = r.json()
+                if isinstance(xp.get("data"), dict):
+                    xp = xp["data"]
+            except Exception as e:
+                print(f"XP indisponible : {e}")
+        streak = xp.get("streakData") or {}
 
         stats = {
             "user_owns": num(profile.get("user_owns")),
@@ -93,7 +100,13 @@ jobs:
             "points": num(profile.get("points")),
             "ranking": profile.get("ranking"),
             "rank": profile.get("rank") or "",
-            "themes": os_progress,
+            "level": num(xp.get("level")) or None,
+            "level_title": xp.get("levelTitle") or "",
+            "level_xp": num(xp.get("levelExperiencePoints")),
+            "level_xp_left": num(xp.get("experienceUntilNextLevel")),
+            "total_xp": num(xp.get("totalExperiencePoints")),
+            "streak": num(streak.get("counter")),
+            "themes": [],
             "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
         stats_json = json.dumps(stats, ensure_ascii=False, separators=(",", ":"))
