@@ -495,7 +495,7 @@ experiences: [
             url: "https://app.hackthebox.com/public/users/4337861",
             pdf: "",
             // Mis à jour chaque jour par htb.yml ; null = carte sans chiffres, lien vers le profil
-            htbStats: {"user_owns":0,"system_owns":0,"points":0,"ranking":null,"rank":"Noob","level":2,"level_title":"Beginner","level_xp":45,"level_xp_left":151,"total_xp":195,"streak":0,"themes":[],"updated_at":"2026-12-10T22:06:33Z"},
+            htbStats: {"user_owns":0,"system_owns":0,"points":0,"ranking":null,"rank":"Noob","level":2,"level_title":"Beginner","level_xp":45,"level_xp_left":151,"total_xp":195,"themes":[],"updated_at":"2026-12-10T22:13:32Z"},
             // Cube hexagonal vert
             icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9fef00" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/><path d="M12 22V12M12 12l8.66-5M12 12L3.34 7"/></svg>`
         },
