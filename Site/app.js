@@ -863,42 +863,36 @@ function renderCertifications() {
     const certList = document.getElementById('cert-list');
     if (!certList || !config.certifications) return;
 
-    const isFeatured = c => c.issuer === 'root-me.org' && c.rootmeStats;
-    const featured = config.certifications.find(isFeatured);
+    // Plateformes d'entraînement mises en vedette (stats synchronisées par
+    // rootme.yml et htb.yml). HTB reste en vedette même sans stats : la carte
+    // pointe alors simplement vers le profil public.
+    const isRootme = c => c.issuer === 'root-me.org' && c.rootmeStats;
+    const isHtb = c => c.issuer === 'hackthebox.com';
+    const isFeatured = c => isRootme(c) || isHtb(c);
+    const featured = config.certifications.filter(isFeatured);
     const others = config.certifications.filter(c => !isFeatured(c));
 
     const linkBtn = (cert, label) => cert.url
         ? `<a class="cert-btn-ghost" href="${escapeHTML(cert.url)}" target="_blank" rel="noopener noreferrer">${ICONS.external} ${escapeHTML(label)}</a>`
         : '';
+    const fmtDate = d => d
+        ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
+        : '';
+    const fmtNum = n => Number(n || 0).toLocaleString('fr-FR');
 
-    // ── Bloc vedette : les statistiques Root-Me (mises à jour par rootme.yml) ──
-    if (featured) {
-        const s = featured.rootmeStats;
-        const themes = s.themes || [];
+    const heroHTML = (cert, rankLabel, nums, themes, maj) => {
         const maxCount = themes.reduce((m, t) => Math.max(m, t.count), 1);
-        const maj = s.updated_at
-            ? new Date(s.updated_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
-            : '';
-        const rank = (s.top_percent !== null && s.top_percent !== undefined)
-            ? `Top ${s.top_percent}%`
-            : `#${(s.position || 0).toLocaleString('fr-FR')}`;
-
-        const hero = document.createElement('article');
-        hero.className = 'cert-hero';
-        hero.innerHTML = `
+        return `
             <div class="cert-hero-top">
-                <span class="cert-hero-logo">${renderIcon(featured.icon)}</span>
+                <span class="cert-hero-logo">${renderIcon(cert.icon)}</span>
                 <div class="cert-hero-id">
-                    <h4>${escapeHTML(featured.name)}</h4>
-                    <span>${escapeHTML(featured.issuer)}${s.rang ? ` · rang « ${escapeHTML(s.rang)} »` : ''}</span>
+                    <h4>${escapeHTML(cert.name)}</h4>
+                    <span>${escapeHTML(cert.issuer)}${rankLabel ? ` · rang « ${escapeHTML(rankLabel)} »` : ''}</span>
                 </div>
-                ${linkBtn(featured, 'Profil public')}
+                ${linkBtn(cert, 'Profil public')}
             </div>
-            <div class="cert-nums">
-                <div class="cert-num"><b>${s.total}</b><span>Challenges résolus</span></div>
-                <div class="cert-num"><b>${s.score}</b><span>Points</span></div>
-                <div class="cert-num"><b>${rank}</b><span>Classement mondial</span></div>
-            </div>
+            ${nums.length ? `<div class="cert-nums">${nums.map(([v, l]) => `
+                <div class="cert-num"><b>${escapeHTML(String(v))}</b><span>${escapeHTML(l)}</span></div>`).join('')}</div>` : ''}
             ${themes.length ? `<div class="cert-themes">${themes.map(t => `
                 <div class="cert-theme">
                     <span class="cert-theme-name">${escapeHTML(t.name)}</span>
@@ -907,8 +901,38 @@ function renderCertifications() {
                 </div>`).join('')}</div>` : ''}
             ${maj ? `<p class="cert-upd"><span class="cert-upd-dot"></span>Synchronisé chaque jour · dernière mise à jour le ${maj}</p>` : ''}
         `;
+    };
+
+    featured.forEach(cert => {
+        const hero = document.createElement('article');
+        hero.className = 'cert-hero';
+
+        if (isRootme(cert)) {
+            // ── Root-Me : statistiques mises à jour par rootme.yml ──
+            const s = cert.rootmeStats;
+            const rank = (s.top_percent !== null && s.top_percent !== undefined)
+                ? `Top ${s.top_percent}%`
+                : `#${fmtNum(s.position)}`;
+            hero.innerHTML = heroHTML(cert, s.rang, [
+                [s.total, 'Challenges résolus'],
+                [s.score, 'Points'],
+                [rank, 'Classement mondial'],
+            ], s.themes || [], fmtDate(s.updated_at));
+        } else {
+            // ── Hack The Box : statistiques mises à jour par htb.yml ──
+            const s = cert.htbStats;
+            hero.classList.add('cert-hero-htb');
+            hero.innerHTML = s
+                ? heroHTML(cert, s.rank, [
+                    [s.user_owns, 'User flags'],
+                    [s.system_owns, 'Root flags'],
+                    [s.ranking ? `#${fmtNum(s.ranking)}` : fmtNum(s.points) + ' pts', s.ranking ? 'Classement mondial' : 'Points'],
+                ], (s.themes || []).map(t => ({ name: t.name, count: t.count })), fmtDate(s.updated_at))
+                : heroHTML(cert, '', [], [], '')
+                    + `<p class="cert-upd">Machines et challenges en cours : progression détaillée sur le profil public.</p>`;
+        }
         certList.appendChild(hero);
-    }
+    });
 
     // ── Rangées : aperçu de l'attestation à gauche, identité à droite ──
     if (!others.length) return;

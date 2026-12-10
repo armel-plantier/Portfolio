@@ -1,0 +1,155 @@
+name: Mise à jour progression Hack The Box
+
+on:
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  update_htb:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+
+    steps:
+    - name: 📥 Récupération du code
+      uses: actions/checkout@v4
+
+    - name: 🐍 Configuration de Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: 📦 Installation des dépendances
+      run: pip install requests
+
+    # L'API v4 de Hack The Box n'est pas documentée officiellement : si elle
+    # ne répond pas, on garde les dernières stats connues (ou la carte sans
+    # chiffres, qui pointe vers le profil public) au lieu de faire échouer le job.
+    - name: 🟩 Récupération de la progression Hack The Box
+      env:
+        HTB_APP_TOKEN: ${{ secrets.HTB_APP_TOKEN }}
+      run: |
+        python3 << 'EOF'
+        import json
+        import os
+        import sys
+        from datetime import datetime, timezone
+
+        import requests
+
+        USER_ID = 4337861
+        BASE = "https://labs.hackthebox.com/api/v4"
+        HEADERS = {
+            "Authorization": f"Bearer {os.environ['HTB_APP_TOKEN']}",
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 (portfolio-stats)",
+        }
+
+        def get(path):
+            r = requests.get(f"{BASE}{path}", headers=HEADERS, timeout=15)
+            print(f"GET {path} -> {r.status_code}")
+            r.raise_for_status()
+            return r.json()
+
+        def num(v):
+            try:
+                return int(v)
+            except (TypeError, ValueError):
+                return 0
+
+        try:
+            profile = get(f"/user/profile/basic/{USER_ID}").get("profile", {})
+        except Exception as e:
+            print(f"API Hack The Box indisponible, stats inchangées : {e}")
+            sys.exit(0)
+
+        # Données publiques du profil : affichées pour vérifier les champs.
+        print(json.dumps(profile, ensure_ascii=False, indent=1)[:3000])
+
+        # Progression par système d'exploitation (facultative).
+        os_progress = []
+        try:
+            data = get(f"/user/profile/progress/machines/os/{USER_ID}")
+            print(json.dumps(data, ensure_ascii=False)[:1500])
+            items = data.get("profile", {}).get("operating_systems", [])
+            for it in items:
+                owned = num(it.get("completed_machines"))
+                if owned > 0:
+                    os_progress.append({"name": it.get("name", "?"), "count": owned})
+            os_progress.sort(key=lambda x: -x["count"])
+        except Exception as e:
+            print(f"Progression par OS indisponible : {e}")
+
+        stats = {
+            "user_owns": num(profile.get("user_owns")),
+            "system_owns": num(profile.get("system_owns")),
+            "points": num(profile.get("points")),
+            "ranking": profile.get("ranking"),
+            "rank": profile.get("rank") or "",
+            "themes": os_progress,
+            "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        stats_json = json.dumps(stats, ensure_ascii=False, separators=(",", ":"))
+
+        path = "Site/config.js"
+        with open(path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        key = "htbStats:"
+        start = content.find(key)
+        if start == -1:
+            print("'htbStats:' introuvable dans config.js")
+            sys.exit(1)
+
+        # Valeur actuelle : null ou un objet JSON sur une seule ligne.
+        val_start = start + len(key)
+        while content[val_start] == " ":
+            val_start += 1
+        if content.startswith("null", val_start):
+            val_end = val_start + 4
+        else:
+            depth = 0
+            val_end = val_start
+            for i, ch in enumerate(content[val_start:], val_start):
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        val_end = i + 1
+                        break
+
+        content = content[:start] + f"htbStats: {stats_json}" + content[val_end:]
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+
+        print(f"config.js mis à jour : {stats_json}")
+        EOF
+
+    - name: 💾 Commit de la mise à jour
+      id: commit
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action Bot"
+        git add Site/config.js
+        if git diff --staged --quiet; then
+          echo "Aucune modification de la progression"
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        git commit -m "Automated: Mise à jour progression Hack The Box"
+        git pull --rebase origin main
+        git push
+        echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # Le commit fait avec GITHUB_TOKEN ne relance pas deploy.yml : on l'appelle ici.
+  deploy:
+    needs: update_htb
+    if: needs.update_htb.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml

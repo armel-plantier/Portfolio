@@ -27,7 +27,7 @@ Timeline des expériences professionnelles et des formations.
 Compétences techniques en Administration Système, Réseau et Cybersécurité.
 
 **🎓 Certifications**
-Root-Me (score synchronisé chaque jour), Cyberbit, Pix, Cyber101, SecNumAcadémie.
+Root-Me et Hack The Box (progression synchronisée chaque jour), Cyberbit, Pix, Cyber101, SecNumAcadémie.
 
 **📋 Procédures**
 Bibliothèque de fiches techniques PDF, avec recherche et filtres par thème.
@@ -48,7 +48,7 @@ Veille sécurité, techno, légale et hardware, générée chaque jour par IA (C
 | `Documents/` | PDF publiés (procédures, projets, attestations) |
 | `Veille/` | `veille.py` (génération) et pages produites par catégorie |
 | `assets/` | Images (avatar, logos) |
-| `.github/workflows/` | Déploiement GitHub Pages, veille quotidienne, score Root-Me quotidien |
+| `.github/workflows/` | Déploiement GitHub Pages, veille quotidienne, scores Root-Me et Hack The Box quotidiens |
 
 ---
 

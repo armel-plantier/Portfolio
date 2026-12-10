@@ -488,6 +488,16 @@ experiences: [
 </svg>`    },
 
         {
+            name: "Hack The Box",
+            issuer: "hackthebox.com",
+            url: "https://app.hackthebox.com/public/users/4337861",
+            pdf: "",
+            // Mis à jour chaque jour par htb.yml ; null = carte sans chiffres, lien vers le profil
+            htbStats: null,
+            // Cube hexagonal vert
+            icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9fef00" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/><path d="M12 22V12M12 12l8.66-5M12 12L3.34 7"/></svg>`
+        },
+        {
             name: "Cyberbit",
             issuer: "cyberbit.com",
             url: "https://www.cyberbit.com/",
