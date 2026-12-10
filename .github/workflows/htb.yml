@@ -129,6 +129,9 @@ jobs:
             data = get(f"/user/profile/progress/challenges/{USER_ID}")
             # Structure seule (noms de champs et types), jamais les valeurs.
             print(json.dumps(shape(data), ensure_ascii=False))
+            cats = (data.get("profile") or {}).get("challenge_categories") or []
+            if cats and isinstance(cats[0], dict):
+                print("Champs d'une catégorie : " + json.dumps(shape(cats[0]), ensure_ascii=False))
             found = find_categories(data)
             if found is None:
                 print("Catégories de challenges introuvables dans la réponse")
