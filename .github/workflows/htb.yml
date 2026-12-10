@@ -44,9 +44,22 @@ jobs:
         import requests
 
         USER_ID = 4337861
-        BASE = "https://labs.hackthebox.com/api/v4"
+        # Le token peut avoir été collé avec un espace, un retour à la ligne
+        # ou le préfixe « Bearer » : on nettoie avant usage.
+        token = os.environ.get("HTB_APP_TOKEN", "").strip()
+        if token.lower().startswith("bearer "):
+            token = token[7:].strip()
+        print(f"Token : {len(token)} caractères")
+        # Plusieurs hôtes ont servi l'API v4 selon les migrations de HTB :
+        # on garde le premier qui accepte le token.
+        BASES = [
+            "https://labs.hackthebox.com/api/v4",
+            "https://app.hackthebox.com/api/v4",
+            "https://www.hackthebox.com/api/v4",
+        ]
+        BASE = BASES[0]
         HEADERS = {
-            "Authorization": f"Bearer {os.environ['HTB_APP_TOKEN']}",
+            "Authorization": f"Bearer {token}",
             "Accept": "application/json",
             "User-Agent": "Mozilla/5.0 (portfolio-stats)",
         }
@@ -62,6 +75,16 @@ jobs:
                 return int(v)
             except (TypeError, ValueError):
                 return 0
+
+        for base in BASES:
+            try:
+                r = requests.get(f"{base}/user/info", headers=HEADERS, timeout=15)
+                print(f"GET {base}/user/info -> {r.status_code}")
+                if r.status_code == 200:
+                    BASE = base
+                    break
+            except Exception as e:
+                print(f"{base} injoignable : {e}")
 
         try:
             profile = get(f"/user/profile/basic/{USER_ID}").get("profile", {})
