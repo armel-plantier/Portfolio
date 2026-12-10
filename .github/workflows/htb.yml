@@ -79,8 +79,12 @@ jobs:
         for base in BASES:
             try:
                 r = requests.get(f"{base}/user/info", headers=HEADERS, timeout=15)
-                print(f"GET {base}/user/info -> {r.status_code}")
-                if r.status_code == 200:
+                ctype = r.headers.get("content-type", "")
+                print(f"GET {base}/user/info -> {r.status_code} ({ctype})")
+                if r.status_code != 200 or "json" not in ctype:
+                    # Message d'erreur de l'API (jamais le token) pour le diagnostic.
+                    print("   " + r.text[:200].replace("\n", " "))
+                if r.status_code == 200 and "json" in ctype:
                     BASE = base
                     break
             except Exception as e:
