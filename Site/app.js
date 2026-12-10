@@ -918,6 +918,21 @@ function renderCertifications() {
                 [s.score, 'Points'],
                 [rank, 'Classement mondial'],
             ], s.themes || [], fmtDate(s.updated_at));
+            // Objectif de classement : barre = part du chemin parcouru (objectif / position)
+            const goal = cert.rootmeGoal;
+            if (goal && s.position) {
+                const reached = s.position <= goal;
+                const pct = reached ? 100 : Math.round(goal / s.position * 100);
+                const goalEl = document.createElement('div');
+                goalEl.className = 'cert-goal';
+                goalEl.innerHTML = `
+                    <div class="cert-goal-head">
+                        <span>Objectif : <b>top ${fmtNum(goal)}</b> mondial</span>
+                        <span>${reached ? 'Atteint' : `encore ${fmtNum(s.position - goal)} places`}</span>
+                    </div>
+                    <span class="cert-bar"><i style="width:${pct}%"></i></span>`;
+                hero.querySelector('.cert-nums').after(goalEl);
+            }
         } else {
             // ── Hack The Box : statistiques mises à jour par htb.yml ──
             const s = cert.htbStats;
