@@ -38,7 +38,9 @@ jobs:
         from collections import defaultdict
         from datetime import datetime, timezone
 
-        username = "armelpltr"
+        # Pseudo Root-Me renommé en « Armel Plantier » le 05/12/2026 :
+        # l'ancien « armelpltr » renvoie 404. On essaie chaque nom connu.
+        USERNAMES = ["Armel Plantier", "Armel-Plantier", "armelpltr"]
         api_key = os.environ["ROOTME_API_KEY"]
         cookies = {"api_key": api_key}
 
@@ -58,28 +60,37 @@ jobs:
 
         try:
             # Étape 1 : id_auteur
-            r = requests.get(
-                f"https://api.www.root-me.org/auteurs?nom={username}",
-                cookies=cookies, timeout=10
-            )
-            r.raise_for_status()
-            auteurs = r.json()
-
-            flat = []
-            for item in auteurs:
-                if isinstance(item, dict):
-                    for v in item.values():
-                        if isinstance(v, dict):
-                            flat.append(v)
+            def norm(s):
+                return "".join(c for c in str(s).lower() if c.isalnum())
 
             id_auteur = None
-            for a in flat:
-                if a.get("nom", "").lower() == username.lower():
-                    id_auteur = a.get("id_auteur")
+            for username in USERNAMES:
+                r = requests.get(
+                    "https://api.www.root-me.org/auteurs",
+                    params={"nom": username},
+                    cookies=cookies, timeout=10
+                )
+                if r.status_code == 404:
+                    print(f"Aucun résultat pour '{username}'")
+                    continue
+                r.raise_for_status()
+
+                flat = []
+                for item in r.json():
+                    if isinstance(item, dict):
+                        for v in item.values():
+                            if isinstance(v, dict):
+                                flat.append(v)
+
+                for a in flat:
+                    if norm(a.get("nom", "")) == norm(username):
+                        id_auteur = a.get("id_auteur")
+                        break
+                if id_auteur:
                     break
 
             if not id_auteur:
-                print(f"Utilisateur '{username}' introuvable")
+                print(f"Aucun des noms {USERNAMES} trouvé")
                 sys.exit(1)
 
             print(f"id_auteur : {id_auteur}")
