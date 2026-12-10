@@ -938,13 +938,28 @@ function renderCertifications() {
             const s = cert.htbStats;
             hero.classList.add('cert-hero-htb');
             hero.innerHTML = s
-                ? heroHTML(cert, s.rank, [
-                    [s.user_owns, 'User flags'],
-                    [s.system_owns, 'Root flags'],
-                    [s.ranking ? `#${fmtNum(s.ranking)}` : fmtNum(s.points) + ' pts', s.ranking ? 'Classement mondial' : 'Points'],
-                ], (s.themes || []).map(t => ({ name: t.name, count: t.count })), fmtDate(s.updated_at))
+                ? heroHTML(cert, s.level_title || s.rank, [
+                    // Niveau du système d'XP ; repli sur les points si l'API XP n'a pas répondu
+                    s.level ? [s.level, 'Niveau'] : [fmtNum(s.points), 'Points'],
+                    [s.user_owns + s.system_owns, 'Flags machines'],
+                    [s.ranking ? `#${fmtNum(s.ranking)}` : `${s.streak || 0} sem.`, s.ranking ? 'Classement mondial' : 'Série hebdo'],
+                ], [], fmtDate(s.updated_at))
                 : heroHTML(cert, '', [], [], '')
                     + `<p class="cert-upd">Machines et challenges en cours : progression détaillée sur le profil public.</p>`;
+            // Progression vers le niveau suivant, même présentation que l'objectif Root-Me
+            if (s && s.level) {
+                const need = s.level_xp + s.level_xp_left;
+                const pct = need ? Math.round(s.level_xp / need * 100) : 0;
+                const lvl = document.createElement('div');
+                lvl.className = 'cert-goal';
+                lvl.innerHTML = `
+                    <div class="cert-goal-head">
+                        <span>Vers le <b>niveau ${s.level + 1}</b> : ${fmtNum(s.level_xp)} / ${fmtNum(need)} XP</span>
+                        <span>encore ${fmtNum(s.level_xp_left)} XP</span>
+                    </div>
+                    <span class="cert-bar"><i style="width:${pct}%"></i></span>`;
+                hero.querySelector('.cert-nums').after(lvl);
+            }
         }
         certList.appendChild(hero);
     });
