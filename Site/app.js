@@ -943,7 +943,7 @@ function renderCertifications() {
                     s.level ? [s.level, 'Niveau'] : [fmtNum(s.points), 'Points'],
                     [s.user_owns + s.system_owns, 'Flags machines'],
                     s.ranking ? [`#${fmtNum(s.ranking)}`, 'Classement mondial'] : [fmtNum(s.total_xp), 'XP total'],
-                ], [], fmtDate(s.updated_at))
+                ], s.themes || [], fmtDate(s.updated_at))
                 : heroHTML(cert, '', [], [], '')
                     + `<p class="cert-upd">Machines et challenges en cours : progression détaillée sur le profil public.</p>`;
             // Progression vers le niveau suivant, même présentation que l'objectif Root-Me

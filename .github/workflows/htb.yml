@@ -94,50 +94,17 @@ jobs:
                 print(f"XP indisponible : {e}")
 
         # Challenges résolus par catégorie (Web, Crypto, Pwn…), affichés en
-        # barres comme les thèmes Root-Me. Format non documenté : on cherche
-        # une liste d'objets {nom de catégorie, nombre résolu}.
-        def shape(v, depth=0):
-            if isinstance(v, dict):
-                return {k: shape(x, depth + 1) for k, x in list(v.items())[:30]} if depth < 3 else "{…}"
-            if isinstance(v, list):
-                return [shape(v[0], depth + 1)] if v else []
-            return type(v).__name__
-
-        NAME_KEYS = ("name", "category_name", "category")
-        COUNT_KEYS = ("owned_flags", "owned", "solved", "completed", "owns",
-                      "challenge_owns", "completed_challenges", "solves", "count")
-
-        def find_categories(v):
-            if isinstance(v, list) and v and all(isinstance(x, dict) for x in v):
-                out = []
-                for x in v:
-                    name = next((x[k] for k in NAME_KEYS if isinstance(x.get(k), str)), None)
-                    cnt = next((x[k] for k in COUNT_KEYS if k in x), None)
-                    if name is None or cnt is None:
-                        return None
-                    out.append({"name": name, "count": num(cnt)})
-                return out
-            if isinstance(v, dict):
-                for x in v.values():
-                    found = find_categories(x)
-                    if found is not None:
-                        return found
-            return None
-
+        # barres comme les thèmes Root-Me. owned_flags = un flag par challenge.
         themes = []
         try:
             data = get(f"/user/profile/progress/challenges/{USER_ID}")
-            # Structure seule (noms de champs et types), jamais les valeurs.
-            print(json.dumps(shape(data), ensure_ascii=False))
             cats = (data.get("profile") or {}).get("challenge_categories") or []
-            if cats and isinstance(cats[0], dict):
-                print("Champs d'une catégorie : " + json.dumps(shape(cats[0]), ensure_ascii=False))
-            found = find_categories(data)
-            if found is None:
-                print("Catégories de challenges introuvables dans la réponse")
-            else:
-                themes = sorted((t for t in found if t["count"] > 0), key=lambda t: -t["count"])
-                print(f"{len(found)} catégories, {len(themes)} avec au moins un challenge")
+            themes = sorted(
+                ({"name": c.get("name", "?"), "count": num(c.get("owned_flags"))}
+                 for c in cats if isinstance(c, dict) and num(c.get("owned_flags")) > 0),
+                key=lambda t: -t["count"],
+            )
+            print(f"{len(cats)} catégories, {len(themes)} avec au moins un challenge")
         except Exception as e:
             print(f"Progression challenges indisponible : {e}")
 
