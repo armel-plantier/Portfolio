@@ -942,7 +942,7 @@ function renderCertifications() {
                     // Niveau du système d'XP ; repli sur les points si l'API XP n'a pas répondu
                     s.level ? [s.level, 'Niveau'] : [fmtNum(s.points), 'Points'],
                     [s.user_owns + s.system_owns, 'Flags machines'],
-                    [s.ranking ? `#${fmtNum(s.ranking)}` : `${s.streak || 0} sem.`, s.ranking ? 'Classement mondial' : 'Série hebdo'],
+                    s.ranking ? [`#${fmtNum(s.ranking)}`, 'Classement mondial'] : [fmtNum(s.total_xp), 'XP total'],
                 ], [], fmtDate(s.updated_at))
                 : heroHTML(cert, '', [], [], '')
                     + `<p class="cert-upd">Machines et challenges en cours : progression détaillée sur le profil public.</p>`;

@@ -92,7 +92,6 @@ jobs:
                     xp = xp["data"]
             except Exception as e:
                 print(f"XP indisponible : {e}")
-        streak = xp.get("streakData") or {}
 
         stats = {
             "user_owns": num(profile.get("user_owns")),
@@ -105,7 +104,6 @@ jobs:
             "level_xp": num(xp.get("levelExperiencePoints")),
             "level_xp_left": num(xp.get("experienceUntilNextLevel")),
             "total_xp": num(xp.get("totalExperiencePoints")),
-            "streak": num(streak.get("counter")),
             "themes": [],
             "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         }

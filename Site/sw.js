@@ -9,7 +9,7 @@
  * Incrémenter VERSION à chaque modification de style.css ou des scripts.
  */
 
-const VERSION = 'v1.22.0';
+const VERSION = 'v1.23.0';
 const STATIC_CACHE = `portfolio-static-${VERSION}`;
 const RUNTIME_CACHE = `portfolio-runtime-${VERSION}`;
 
